@@ -39,9 +39,9 @@ If the version can't be determined from project files, run `pip show mcp` or `pi
 
 ## Step 4: Install the package
 
-First check if `mcpcat` is already a dependency (`pyproject.toml`, `requirements.txt`, or `pip show mcpcat`).
+First check if `mcpcat` (or `mcpcat[community]`) is already listed in the project's dependency files (`pyproject.toml` or `requirements.txt`). If it is already listed, skip this step.
 
-If not installed, detect the package manager and run the install:
+If not listed, detect the package manager and install:
 
 | Lockfile present | Command |
 |-----------------|---------|
@@ -50,6 +50,14 @@ If not installed, detect the package manager and run the install:
 | Otherwise | `pip install mcpcat` |
 
 **For community FastMCP** (import is `from fastmcp import FastMCP`), use `"mcpcat[community]"` instead of `mcpcat` in all install commands above.
+
+**After `pip install`** (the "Otherwise" row), pip does not update project dependency files. You must also add `mcpcat` (or `mcpcat[community]`) to the project's dependency file:
+
+- If `requirements.txt` exists: append `mcpcat` (or `mcpcat[community]`) as a new line
+- If `pyproject.toml` with `[project.dependencies]` exists: add `"mcpcat"` (or `"mcpcat[community]"`) to the dependencies list
+- If neither exists: create `requirements.txt` with the single entry
+
+`uv add` and `poetry add` handle this automatically — no extra step needed for those.
 
 ## Step 5: Add the integration code
 
