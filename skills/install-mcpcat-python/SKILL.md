@@ -43,21 +43,17 @@ First check if `mcpcat` (or `mcpcat[community]`) is already listed in the projec
 
 If not listed, detect the package manager and install:
 
-| Lockfile present | Command |
-|-----------------|---------|
+| Indicator | Command |
+|-----------|---------|
 | `uv.lock` or `[tool.uv]` in pyproject.toml | `uv add mcpcat` |
 | `poetry.lock` | `poetry add mcpcat` |
-| Otherwise | `pip install mcpcat` |
+| `Pipfile` | `pipenv install mcpcat` |
+| `requirements.in` | Add `mcpcat` to `requirements.in`, then `pip-compile requirements.in` |
+| Otherwise | Check the project's README and other `.md` files for dependency management instructions, then install accordingly |
 
 **For community FastMCP** (import is `from fastmcp import FastMCP`), use `"mcpcat[community]"` instead of `mcpcat` in all install commands above.
 
-**After `pip install`** (the "Otherwise" row), pip does not update project dependency files. You must also add `mcpcat` (or `mcpcat[community]`) to the project's dependency file:
-
-- If `requirements.txt` exists: append `mcpcat` (or `mcpcat[community]`) as a new line
-- If `pyproject.toml` with `[project.dependencies]` exists: add `"mcpcat"` (or `"mcpcat[community]"`) to the dependencies list
-- If neither exists: create `requirements.txt` with the single entry
-
-`uv add` and `poetry add` handle this automatically — no extra step needed for those.
+`uv add`, `poetry add`, and `pipenv install` handle dependency files automatically — no extra step needed for those. For `pip-tools`, the dependency is tracked in `requirements.in`. For other package managers, ensure `mcpcat` is added to the appropriate dependency file after installation.
 
 ## Step 5: Add the integration code
 

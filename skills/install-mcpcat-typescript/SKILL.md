@@ -55,13 +55,15 @@ Look at `package.json` and verify `@modelcontextprotocol/sdk` version is `>= 1.1
 
 ### 3. Install the mcpcat package
 
-Use whatever package manager the project already uses:
+Detect the package manager and install:
 
-```bash
-npm install -S mcpcat
-# or: pnpm add mcpcat
-# or: yarn add mcpcat
-```
+| Indicator | Command |
+|-----------|---------|
+| `pnpm-lock.yaml` | `pnpm add mcpcat` |
+| `yarn.lock` | `yarn add mcpcat` |
+| `bun.lockb` or `bun.lock` | `bun add mcpcat` |
+| `package-lock.json` | `npm install mcpcat` |
+| Otherwise | Check the project's README and other `.md` files for dependency management instructions, then install accordingly |
 
 ### 4. Add the import
 
