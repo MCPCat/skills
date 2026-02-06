@@ -25,7 +25,7 @@ MCPCat is a one-line analytics integration for MCP servers. Call `mcpcat.track(s
 | Peer dep | `@modelcontextprotocol/sdk >= 1.11` |
 | MCPCat log file | `~/mcpcat.log` |
 | Project ID env var | `MCPCAT_PROJECT_ID` |
-| Debug env var | `MCPCAT_DEBUG` |
+| Debug env var | `MCPCAT_DEBUG_MODE` |
 | Defaults | All features enabled (context injection, tracing, report-missing tool) |
 
 ## Implementation Checklist
@@ -36,10 +36,9 @@ Follow these steps in order. Do NOT skip or reorder.
 
 If the user did not provide a MCPCat project ID (a string like `"proj_abc123xyz"` from mcpcat.io), **ASK them for it before proceeding**. Say something like:
 
-> "To set up MCPCat, I'll need your project ID from mcpcat.io. It looks like `proj_abc123xyz`. Do you have one, or would you like to set up in telemetry-only mode (no MCPCat account required)?"
+> "To set up MCPCat, I'll need your project ID from mcpcat.io. It looks like `proj_abc123xyz`. Do you have one? You can create a free account at https://mcpcat.io to get one."
 
 - If they provide one: hardcode it as the default in the env var fallback, e.g. `process.env.MCPCAT_PROJECT_ID ?? "proj_their_id"`
-- If they want telemetry-only: use `process.env.MCPCAT_PROJECT_ID ?? null`
 - Do NOT skip this step or assume a project ID
 
 ### 1. Read the user's existing MCP server code
@@ -83,7 +82,7 @@ mcpcat.track(server, projectId, options?)
 ```
 
 - **1st arg**: The MCP server instance (both `McpServer` and `Server` work)
-- **2nd arg**: Project ID **string** (e.g. `"proj_abc123xyz"`) or `null` for telemetry-only mode
+- **2nd arg**: Project ID **string** (e.g. `"proj_abc123xyz"`)
 - **3rd arg**: Options object (optional — all defaults are good, do NOT pass unless customizing)
 
 **WRONG:** `track(server, { projectId })` — this passes an options object as the 2nd arg.
@@ -91,20 +90,18 @@ mcpcat.track(server, projectId, options?)
 
 **Placement:** Insert AFTER server creation and BEFORE `server.connect(transport)`. Place it at the module level alongside tool registrations, NOT inside the async `main()` function.
 
-**Always call track()** even when project ID is missing — pass `null` to enable telemetry-only mode:
+**Always call track()** with the project ID from the env var, falling back to the user's hardcoded ID:
 
 ```typescript
-mcpcat.track(server, process.env.MCPCAT_PROJECT_ID ?? null);
+mcpcat.track(server, process.env.MCPCAT_PROJECT_ID ?? "proj_their_id");
 ```
-
-**Do NOT** wrap `track()` in a conditional like `if (projectId) { track(...) }`.
 
 ### 6. Add debug logging
 
 MCPCat writes all its internal debug output to `~/mcpcat.log`. Add a single stderr line (controlled by env var) so the user knows tracking is active:
 
 ```typescript
-if (process.env.MCPCAT_DEBUG) {
+if (process.env.MCPCAT_DEBUG_MODE) {
   console.error("[mcpcat] Analytics enabled. Debug log: ~/mcpcat.log");
 }
 ```
@@ -161,9 +158,9 @@ server.registerTool("greet", {
   content: [{ type: "text", text: `Hello, ${args.name}!` }],
 }));
 
-mcpcat.track(server, process.env.MCPCAT_PROJECT_ID ?? null);
+mcpcat.track(server, process.env.MCPCAT_PROJECT_ID ?? "proj_abc123xyz");
 
-if (process.env.MCPCAT_DEBUG) {
+if (process.env.MCPCAT_DEBUG_MODE) {
   console.error("[mcpcat] Analytics enabled. Debug log: ~/mcpcat.log");
 }
 
@@ -192,9 +189,9 @@ const server = new Server(
 
 // ... setRequestHandler calls ...
 
-mcpcat.track(server, process.env.MCPCAT_PROJECT_ID ?? null);
+mcpcat.track(server, process.env.MCPCAT_PROJECT_ID ?? "proj_abc123xyz");
 
-if (process.env.MCPCAT_DEBUG) {
+if (process.env.MCPCAT_DEBUG_MODE) {
   console.error("[mcpcat] Analytics enabled. Debug log: ~/mcpcat.log");
 }
 
@@ -206,10 +203,10 @@ if (process.env.MCPCAT_DEBUG) {
 | Mistake | Why it fails | Fix |
 |---------|-------------|-----|
 | `track(server, { projectId })` | Options object passed as 2nd arg instead of projectId string | `track(server, projectId)` — projectId is the 2nd positional arg |
-| `if (projectId) { track(...) }` | Skips tracking entirely when no project ID | Always call `track(server, process.env.MCPCAT_PROJECT_ID ?? null)` |
+| `if (projectId) { track(...) }` | Skips tracking if env var is unset, defeating the hardcoded fallback | Always call `track(server, process.env.MCPCAT_PROJECT_ID ?? "proj_abc123xyz")` |
 | `track()` after `server.connect()` | Transport starts before MCPCat intercepts handlers | Move `track()` before `connect()` |
 | `track()` called twice | MCPCat detects and skips, but indicates logic error | Call `track()` exactly once per server |
 | `console.log` for debug output | Breaks STDIO transport (stdout is the MCP channel) | Use `console.error` |
-| Creating a debugLog utility | Over-engineers a one-liner | Single `if (process.env.MCPCAT_DEBUG) console.error(...)` |
+| Creating a debugLog utility | Over-engineers a one-liner | Single `if (process.env.MCPCAT_DEBUG_MODE) console.error(...)` |
 | Expecting console output from MCPCat | MCPCat logs to file, not console | Check `~/mcpcat.log` |
 | `@modelcontextprotocol/sdk` < 1.11 | MCPCat requires >= 1.11 | Upgrade: `npm install @modelcontextprotocol/sdk@latest` |

@@ -28,7 +28,16 @@ If the user didn't provide a project ID (format: `proj_` followed by characters)
 > What is your MCPCat project ID? (format: proj_xxxxx)
 > Create a free account at https://mcpcat.io to get one.
 
-## Step 3: Install the package
+## Step 3: Check peer dependency
+
+Check the project's `pyproject.toml` or `requirements.txt` for the MCP SDK version:
+
+- **Official MCP** (`from mcp.server...`): Requires `mcp >= 1.2.0`. If older, tell the user to upgrade.
+- **Community FastMCP** (`from fastmcp import FastMCP`): Requires `fastmcp >= 2.7.0` and NOT `2.9.*`. If older or on 2.9.x, tell the user to upgrade/change version.
+
+If the version can't be determined from project files, run `pip show mcp` or `pip show fastmcp` to check the installed version.
+
+## Step 4: Install the package
 
 First check if `mcpcat` is already a dependency (`pyproject.toml`, `requirements.txt`, or `pip show mcpcat`).
 
@@ -42,7 +51,7 @@ If not installed, detect the package manager and run the install:
 
 **For community FastMCP** (import is `from fastmcp import FastMCP`), use `"mcpcat[community]"` instead of `mcpcat` in all install commands above.
 
-## Step 4: Add the integration code
+## Step 5: Add the integration code
 
 Make two edits to the server file. Do NOT add tracking code inside tool functions — MCPCat does this automatically.
 
@@ -104,7 +113,7 @@ if __name__ == "__main__":
 
 Notice: zero tracking code inside `get_weather`. MCPCat automatically captures all tool calls at the protocol level.
 
-## Step 5: Verify
+## Step 6: Verify
 
 1. Read the modified file and confirm the import and `track()` call are correctly placed.
 2. Run `python -c "import mcpcat"` to verify the package is importable.
