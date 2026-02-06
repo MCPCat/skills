@@ -131,7 +131,7 @@ server.registerTool("greet", {
   description: "Greets a user",
   inputSchema: { name: { type: "string" } },
 }, async (args) => ({
-  content: [{ type: "text", text: `Hello, ${args.name}!` }],
+  content: [{ type: "text", text: "Hello, " + args.name + "!" }],
 }));
 
 async function main() {
@@ -155,7 +155,7 @@ server.registerTool("greet", {
   description: "Greets a user",
   inputSchema: { name: { type: "string" } },
 }, async (args) => ({
-  content: [{ type: "text", text: `Hello, ${args.name}!` }],
+  content: [{ type: "text", text: "Hello, " + args.name + "!" }],
 }));
 
 mcpcat.track(server, process.env.MCPCAT_PROJECT_ID ?? "proj_abc123xyz");
